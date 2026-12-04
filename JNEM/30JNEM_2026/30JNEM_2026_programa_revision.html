@@ -880,6 +880,7 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
 #pd .roles{display:flex;flex-direction:column;gap:.15rem;margin:.15rem 0 .45rem;font-size:.76rem;color:var(--text-light);line-height:1.25}
 #pd .roles .rol{display:flex;align-items:center;gap:.4rem}
 #pd .roles .avs .av+.av{margin-left:-6px}
+#pd .bec,#pd-ov .bec{display:inline-block;font-size:.66rem;font-weight:700;font-style:normal;color:#8a5a00;background:#fff4d6;border:1px solid #f0d58c;border-radius:999px;padding:0 .4rem;line-height:1.35;vertical-align:1px;white-space:nowrap;text-transform:none;letter-spacing:0}
 #pd .roles .ri{color:#8a8f98;font-weight:400}
 #pd .roles .rl{font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:.04em}
 #pd .cc .roles{margin:.4rem 0 0}
@@ -1122,6 +1123,10 @@ function resaltar(txt){
 const titulo = t => t.t ? resaltar(t.t) : `<span class="sin-t">Título por confirmar</span>`;
 const av = (p,s) => `<span class="av" style="--s:${s}px" title="${esc(p.n)}"><span>${esc(p.ini)}</span>${p.foto?`<img src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`;
 const ROLES = DATA.roles || {mod:{}, enc:{}};
+// Autores becados o invitados: etiqueta pequeña junto al nombre
+const becTag = (t,n) => (t.bec && t.bec[n]) ? ` <span class="bec">${esc(t.bec[n])}</span>` : '';
+const autHtml = t => t.aut.map(n=>resaltar(n)+becTag(t,n)).join(', ');
+const autPlano = t => t.aut.map(n=>(t.bec&&t.bec[n]) ? `${n} (${t.bec[n]})` : n).join(', ');
 // Moderadores y encargados de sala: solo dentro de las sesiones desplegadas; fotos más pequeñas que las de expositores
 function rolesHtml(mod, enc){
   const fila = (lbl, ps) => (ps&&ps.length) ? `<div class="rol"><span class="avs">${ps.map(p=>av(p,24)).join('')}</span><span><span class="rl">${lbl}</span> ${ps.map(p=>esc(p.n)+(p.i?` <span class="ri">(${esc(p.i)})</span>`:'')).join(', ')}</span></div>` : '';
@@ -1245,7 +1250,7 @@ function tallerCard(t,off){
   return `<div class="cc${off?' off':''}" data-id="${t.id}" style="--cc:var(--c-talleres)">${star(t)}
     <div class="ses-h"><span>${esc(t.sala)}</span><span class="tchip" style="background:${TC[t.tema]||'var(--c-talleres)'}">${esc(t.tema)}</span></div>
     <div class="ct">${npTag(t)}${titulo(t)}</div>
-    <div class="aa">${resaltar(t.aut.join(', '))}</div>
+    <div class="aa">${autHtml(t)}</div>
     <div class="aa ins">${resaltar(t.inst.join(' · '))}</div>
     ${rolesHtml(t.parte===1 ? ROLES.mod['TALLER '+t.fav] : null, ROLES.enc[t.f+'|'+t.ks])}</div>`;
 }
@@ -1254,7 +1259,7 @@ function sesion(s,okSet,act){
     <div class="ses-h"><span>${esc(s.sala)}</span><span>${s.s} · ${s.tema}</span></div>
     <div class="ses-t">${esc(s.tema_n)}</div>
     ${rolesHtml(ROLES.mod[s.s], ROLES.enc[s.ts[0].f+'|'+s.ts[0].ks])}
-    ${s.ts.map(t=>`<div class="tal${act&&!okSet.has(t.id)?' off':''}" data-id="${t.id}"><div class="hh">${t.ini}</div><div><div class="tt">${npTag(t)}${resaltar(t.t)}</div><div class="aa">${resaltar(t.aut.join(', '))}</div><div class="aa ins">${resaltar(t.inst.join(' · '))}</div></div>${star(t)}</div>`).join('')}
+    ${s.ts.map(t=>`<div class="tal${act&&!okSet.has(t.id)?' off':''}" data-id="${t.id}"><div class="hh">${t.ini}</div><div><div class="tt">${npTag(t)}${resaltar(t.t)}</div><div class="aa">${autHtml(t)}</div><div class="aa ins">${resaltar(t.inst.join(' · '))}</div></div>${star(t)}</div>`).join('')}
   </div>`;
 }
 
@@ -1262,7 +1267,7 @@ function gridPosteres(ps){
   const bs = {}; ps.forEach(p=>(bs[p.sala] ||= []).push(p));
   return Object.entries(bs).sort((x,y)=>salaN(x[0])-salaN(y[0])).map(([sala,rs])=>`<div class="sala-h">${esc(sala)} <small>${rs.length} paneles</small></div>${rolesHtml(null, ROLES.enc[rs[0].f+'|'+rs[0].ks])}
     <div class="pgrid">${rs.sort((x,y)=>x.panel-y.panel).map(p=>`<div class="pc" data-id="${p.id}" style="--tc:${TC[p.tema]}"><span class="pn">${p.panel}</span>${star(p)}
-      <div class="pt">${npTag(p)}${resaltar(p.t)}</div><div class="pa">${resaltar(p.aut.join(', '))}</div><div class="pa ins">${resaltar(p.inst.join(' · '))}</div>
+      <div class="pt">${npTag(p)}${resaltar(p.t)}</div><div class="pa">${autHtml(p)}</div><div class="pa ins">${resaltar(p.inst.join(' · '))}</div>
       <span class="tchip" style="background:${TC[p.tema]}">${p.tema}</span></div>`).join('')}</div>`).join('');
 }
 function posteres(ps){
@@ -1298,7 +1303,7 @@ function item(t,extra=''){
             : t.kind==='taller' ? `Taller · parte ${t.parte} de 2 · ${esc(t.sala)}` : `${esc(t.tipo)} · ${t.min} min`;
   return `<div class="item" data-id="${t.id}" style="--tc:${colorDe(t)}">${star(t)}
     <div class="hh">${hh}</div>
-    <div><div class="tt">${npTag(t)}${resaltar(t.t)}</div><div class="aa">${t.aut.map(a=>btnP(a,a===t.r)).join(', ')}</div>
+    <div><div class="tt">${npTag(t)}${resaltar(t.t)}</div><div class="aa">${t.aut.map(a=>btnP(a,a===t.r)+becTag(t,a)).join(', ')}</div>
     <div class="ii">${resaltar(t.inst.join(' · '))}${t.ciu.length?' — '+resaltar(t.ciu.join(', ')):''}${t.pais.length?' · '+resaltar(t.pais.join(', ')):''}</div>
     <span class="tag">${tag}</span>${t.nivel?`<span class="tag">${esc(t.nivel)}</span>`:''}${extra}</div></div>`;
 }
@@ -1371,7 +1376,7 @@ function modal(id, refresco){
       <dl>${cuandoT}
         <dt>Dónde</dt><dd>${donde}</dd>
         ${t.tema_n?`<dt>Temática</dt><dd><button class="link" data-set="tema" data-v="${t.tema}">${esc(t.tema_n)}</button></dd>`:''}
-        <dt>Autores</dt><dd>${t.aut.map(a=>`<button class="link${a===t.r?' resp':''}" data-set="aut" data-v="${esc(a)}">${esc(a)}</button>`).join(', ')}</dd>
+        <dt>Autores</dt><dd>${t.aut.map(a=>`<button class="link${a===t.r?' resp':''}" data-set="aut" data-v="${esc(a)}">${esc(a)}</button>${becTag(t,a)}`).join(', ')}</dd>
         <dt>Instituciones</dt><dd>${L('inst',t.inst)}</dd>
         <dt>Ciudades</dt><dd>${L('ciu',t.ciu)}</dd>
         <dt>Países</dt><dd>${L('pais',t.pais)}</dd>
@@ -1405,18 +1410,18 @@ function impresion(items, tit, sub, completo){
       else if(pst.length){
         const bs = {}; pst.forEach(p=>(bs[p.sala] ||= []).push(p));
         Object.entries(bs).sort((a,b)=>salaN(a[0])-salaN(b[0])).forEach(([sala,ps])=>{
-          h += `<div class="p-s"><div class="p-sh">Pósteres · ${esc(sala)}</div>${tabla(ps.sort((a,b)=>a.panel-b.panel).map(p=>['P'+p.panel,p.t,`${p.aut.join(', ')} — ${p.inst.join('; ')}`]))}</div>`;
+          h += `<div class="p-s"><div class="p-sh">Pósteres · ${esc(sala)}</div>${tabla(ps.sort((a,b)=>a.panel-b.panel).map(p=>['P'+p.panel,p.t,`${autPlano(p)} — ${p.inst.join('; ')}`]))}</div>`;
         });
       }
       its.filter(t=>t.kind==='conf').sort((a,b)=>salaN(a.sala)-salaN(b.sala)||a.o-b.o).forEach(t=>{
         h += `<div class="p-c"><b>${esc(t.tipo)}</b>${t.sala?' · '+esc(t.sala):''}<br><i>${t.t?esc(t.t):'Título por confirmar'}</i><br><span class="p-a">${(t.pers||[]).map(p=>`${p.rol?esc(p.rol)+': ':''}${esc(p.n)}${p.inst?' ('+esc(p.inst)+')':''}`).join('; ')}</span></div>`;
       });
       const tl = its.filter(t=>t.kind==='taller').sort((a,b)=>salaN(a.sala)-salaN(b.sala));
-      if(tl.length) h += `<div class="p-s"><div class="p-sh">Talleres · parte ${tl[0].parte} de 2</div>${tabla(tl.map(t=>[esc(t.sala),t.t,`${t.aut.join(', ')} — ${t.inst.join('; ')}`]))}</div>`;
+      if(tl.length) h += `<div class="p-s"><div class="p-sh">Talleres · parte ${tl[0].parte} de 2</div>${tabla(tl.map(t=>[esc(t.sala),t.t,`${autPlano(t)} — ${t.inst.join('; ')}`]))}</div>`;
       const ses = {}; its.filter(t=>t.kind==='trab').forEach(t=>(ses[t.s] ||= []).push(t));
       Object.values(ses).sort((a,b)=>salaN(a[0].sala)-salaN(b[0].sala)).forEach(ts=>{
         ts.sort((a,b)=>a.o-b.o);
-        h += `<div class="p-s"><div class="p-sh">${esc(ts[0].sala)} · ${ts[0].s} · ${esc(ts[0].tema_n)}</div>${tabla(ts.map(t=>[t.ini,t.t,`${t.aut.join(', ')} — ${t.inst.join('; ')}`]))}</div>`;
+        h += `<div class="p-s"><div class="p-sh">${esc(ts[0].sala)} · ${ts[0].s} · ${esc(ts[0].tema_n)}</div>${tabla(ts.map(t=>[t.ini,t.t,`${autPlano(t)} — ${t.inst.join('; ')}`]))}</div>`;
       });
       h += `</div></div>`;
     });
@@ -1430,7 +1435,7 @@ function impresion(items, tit, sub, completo){
       h += `<div class="p-t" style="margin:6pt 0 3pt">${esc(f.etiqueta)} · ${f.ini}–${f.fin} · ${ps.length} pósteres</div>`;
       const bs = {}; ps.forEach(p=>(bs[p.sala] ||= []).push(p));
       Object.entries(bs).sort((a,b)=>salaN(a[0])-salaN(b[0])).forEach(([sala,qs])=>{
-        h += `<div class="p-s" style="break-inside:auto"><div class="p-sh">${esc(sala)}</div>${tabla(qs.sort((a,b)=>a.panel-b.panel).map(p=>['P'+p.panel,p.t,`${p.aut.join(', ')} — ${p.inst.join('; ')}`]))}</div>`;
+        h += `<div class="p-s" style="break-inside:auto"><div class="p-sh">${esc(sala)}</div>${tabla(qs.sort((a,b)=>a.panel-b.panel).map(p=>['P'+p.panel,p.t,`${autPlano(p)} — ${p.inst.join('; ')}`]))}</div>`;
       });
     });
     h += `</div>`;
