@@ -1138,9 +1138,11 @@ const unicos = (A,kind) => new Set(A.filter(t=>t.kind===kind).map(t=>t.fav)).siz
 const partes = A=>{ const c=unicos(A,'conf'), t=unicos(A,'trab'), w=unicos(A,'taller'), p=unicos(A,'poster');
   return [c?`${c} conferencia${c>1?'s':''}`:'', t?`${t} trabajo${t>1?'s':''}`:'', w?`${w} taller${w>1?'es':''}`:'', p?`${p} póster${p>1?'es':''}`:''].filter(Boolean).join(' · '); };
 
+// Sesiones paralelas: por código de temática (ALG, ARG, ARI…) y, a igualdad, por sala
+const ordenSes = (a,b)=> String(a.tema||'').localeCompare(String(b.tema||''),'es') || salaN(a.sala)-salaN(b.sala);
 function sesionesDe(fid){
   const by = {}; T.filter(t=>t.kind==='trab'&&t.f===fid).forEach(t=>{ (by[t.s] ||= []).push(t); });
-  return Object.entries(by).map(([s,ts])=>({s, ts:ts.sort((a,b)=>a.o-b.o), sala:ts[0].sala, tema:ts[0].tema, tema_n:ts[0].tema_n})).sort((a,b)=>salaN(a.sala)-salaN(b.sala));
+  return Object.entries(by).map(([s,ts])=>({s, ts:ts.sort((a,b)=>a.o-b.o), sala:ts[0].sala, tema:ts[0].tema, tema_n:ts[0].tema_n})).sort(ordenSes);
 }
 
 function render(){
@@ -1285,7 +1287,7 @@ const ordenItems = (a,b)=> frIdx[a.f]-frIdx[b.f] || minDe(a.ini)-minDe(b.ini) ||
 function lista(ok){
   if(!ok.length) return `<div class="vacio"><b>No hay resultados</b>Prueba con otra palabra o quita algún filtro.</div>`;
   let html='', dia='', fr='', grp='';
-  ok.slice().sort((a,b)=> frIdx[a.f]-frIdx[b.f] || salaN(a.sala)-salaN(b.sala) || a.o-b.o).forEach(t=>{
+  ok.slice().sort((a,b)=> frIdx[a.f]-frIdx[b.f] || (a.kind==='trab'&&b.kind==='trab' ? ordenSes(a,b) : salaN(a.sala)-salaN(b.sala)) || a.o-b.o).forEach(t=>{
     const f = FR[frIdx[t.f]];
     if(t.dia!==dia){ dia=t.dia; fr=''; html+=`<h3 class="dia-t">${esc(f.etiqueta)}</h3>`; }
     if(t.f!==fr){ fr=t.f; grp=''; html+=`<div class="l-fr" style="border-color:var(--c-${f.tipo})"><b>${esc(f.t)}</b><span>${f.ini} – ${f.fin}</span></div>`;
@@ -1419,7 +1421,7 @@ function impresion(items, tit, sub, completo){
       const tl = its.filter(t=>t.kind==='taller').sort((a,b)=>salaN(a.sala)-salaN(b.sala));
       if(tl.length) h += `<div class="p-s"><div class="p-sh">Talleres · parte ${tl[0].parte} de 2</div>${tabla(tl.map(t=>[esc(t.sala),t.t,`${autPlano(t)} — ${t.inst.join('; ')}`]))}</div>`;
       const ses = {}; its.filter(t=>t.kind==='trab').forEach(t=>(ses[t.s] ||= []).push(t));
-      Object.values(ses).sort((a,b)=>salaN(a[0].sala)-salaN(b[0].sala)).forEach(ts=>{
+      Object.values(ses).sort((a,b)=>ordenSes(a[0],b[0])).forEach(ts=>{
         ts.sort((a,b)=>a.o-b.o);
         h += `<div class="p-s"><div class="p-sh">${esc(ts[0].sala)} · ${ts[0].s} · ${esc(ts[0].tema_n)}</div>${tabla(ts.map(t=>[t.ini,t.t,`${autPlano(t)} — ${t.inst.join('; ')}`]))}</div>`;
       });
