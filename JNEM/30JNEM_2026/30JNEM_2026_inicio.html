@@ -794,16 +794,21 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
 
 #hero.hero-fotos { position:relative; overflow:hidden; }
 #hero.hero-fotos .hero-content { position:relative; z-index:2; }
-.hf-capa { position:absolute; inset:0; background-size:cover; background-position:center; opacity:0; z-index:0;
-  transition:opacity 1.6s ease, transform 9s ease-out; transform:scale(1.05); }
-.hf-capa.on { opacity:1; transform:scale(1); }
+.hf-capa { position:absolute; inset:0; opacity:0; z-index:0; overflow:hidden; transition:opacity 1.6s ease; }
+.hf-capa.on { opacity:1; }
+/* fondo: la misma foto, difuminada, para rellenar los costados */
+.hf-capa::before { content:""; position:absolute; inset:-30px; background-image:var(--hf-img); background-size:cover; background-position:center;
+  filter:blur(22px) brightness(.65); }
+/* la foto completa, sin recortar */
+.hf-capa::after { content:""; position:absolute; inset:0; background-image:var(--hf-img); background-size:contain;
+  background-position:center; background-repeat:no-repeat; }
 /* velo suave: solo oscurece un poco el centro (donde va el texto) y el borde inferior (pie de foto) */
 .hf-velo { position:absolute; inset:0; z-index:1; opacity:0; transition:opacity 1.2s;
   background:radial-gradient(ellipse 60% 55% at 50% 50%, rgba(10,25,50,0) 0%, rgba(10,25,50,0) 100%),
              linear-gradient(180deg, rgba(10,25,50,.30) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 72%, rgba(0,0,0,.40) 100%); }
 #hero.hf-activo .hf-velo { opacity:1; }
 /* con fotos: banner más alto y texto más pequeño, en un recuadro translúcido */
-#hero.hf-activo { min-height:clamp(420px, 64vh, 700px) !important; display:flex !important; align-items:flex-start; justify-content:center;
+#hero.hf-activo { min-height:clamp(320px, 52vh, 520px) !important; display:flex !important; align-items:flex-start; justify-content:center;
   padding:1.4rem 1rem 4rem !important; }
 #hero.hf-activo .hero-content { background:rgba(12,30,60,.38); border-radius:16px; padding:.7rem 1.3rem .8rem; max-width:680px;
   -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
@@ -814,11 +819,12 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
 .hf-pie { position:absolute; left:16px; bottom:14px; z-index:2; text-align:left; font-size:.8rem; line-height:1.4; color:#fff;
   max-width:min(70%,640px); background:rgba(0,0,0,.45); border-radius:10px; padding:6px 10px; opacity:0; transition:opacity .8s; }
 .hf-pie.on { opacity:1; }
+.hf-cuando { opacity:.85; font-size:.92em; }
 .hf-puntos { position:absolute; right:16px; bottom:18px; z-index:2; display:flex; gap:6px; }
 .hf-puntos span { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.5); }
 .hf-puntos span.on { background:#fff; }
 @media (max-width:640px) {
-  #hero.hf-activo { min-height:380px !important; padding:1rem .75rem 4.2rem !important; }
+  #hero.hf-activo { min-height:300px !important; padding:1rem .75rem 4.2rem !important; }
   #hero.hf-activo .hero-content { padding:.8rem 1rem; }
   .hf-pie { left:10px; right:10px; max-width:none; bottom:10px; font-size:.72rem; }
   .hf-puntos { display:none; }
@@ -857,11 +863,13 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
     var f = fotos[i];
     precargar(f, function (src) {
       var sig = capas[1 - cual];
-      sig.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
+      sig.style.setProperty('--hf-img', 'url("' + src.replace(/"/g, '%22') + '")');
       sig.classList.add('on'); capas[cual].classList.remove('on'); cual = 1 - cual;
       hero.classList.add('hf-activo');
-      var q = (f.personas || []).map(function (p) { return String(p).replace(/\s*\([^()]*\)\s*$/, ''); });
-      pie.innerHTML = '<b>' + esc(f.actividad) + '</b>' + (q.length ? '<br>' + esc(q.slice(0, 4).join(' · ')) + (q.length > 4 ? '…' : '') : '');
+      var q = f.personas || [];
+      var cuando = [f.dia, f.inicio, f.sala].filter(Boolean).join(' · ');
+      pie.innerHTML = '<b>' + esc(f.actividad) + '</b>' + (cuando ? '<br><span class="hf-cuando">' + esc(cuando) + '</span>' : '') +
+        (q.length ? '<br>' + esc(q.slice(0, 3).join(' · ')) + (q.length > 3 ? ' y ' + (q.length - 3) + ' más' : '') : '');
       pie.classList.add('on');
       for (var k = 0; k < puntos.children.length; k++) puntos.children[k].className = k === i ? 'on' : '';
     });
