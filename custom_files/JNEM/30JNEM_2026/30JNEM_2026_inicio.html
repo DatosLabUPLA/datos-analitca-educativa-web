@@ -792,10 +792,89 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
 }
 
 
+#hero.hero-fotos { position:relative; overflow:hidden; }
+#hero.hero-fotos .hero-content { position:relative; z-index:2; }
+.hf-capa { position:absolute; inset:0; background-size:cover; background-position:center; opacity:0; z-index:0;
+  transition:opacity 1.6s ease, transform 9s ease-out; transform:scale(1.06); }
+.hf-capa.on { opacity:1; transform:scale(1); }
+.hf-velo { position:absolute; inset:0; z-index:1; opacity:0; transition:opacity 1.2s;
+  background:linear-gradient(180deg,rgba(18,40,74,.58) 0%,rgba(22,52,96,.62) 55%,rgba(12,28,54,.85) 100%); }
+#hero.hf-activo .hf-velo { opacity:1; }
+#hero.hf-activo h1, #hero.hf-activo .hero-tagline { text-shadow:0 2px 16px rgba(0,0,0,.45); }
+.hf-boton { display:inline-block; margin-top:1.4rem; background:#fff; color:#1f4f8a !important; text-decoration:none !important;
+  font-weight:700; border-radius:30px; padding:.65rem 1.4rem; font-size:.95rem; box-shadow:0 4px 16px rgba(0,0,0,.25); }
+.hf-boton:hover { background:#eef3fa; }
+.hf-pie { position:absolute; left:16px; bottom:14px; z-index:2; text-align:left; font-size:.8rem; line-height:1.4; color:#fff;
+  max-width:min(70%,640px); background:rgba(0,0,0,.40); border-radius:10px; padding:6px 10px; opacity:0; transition:opacity .8s; }
+.hf-pie.on { opacity:1; }
+.hf-puntos { position:absolute; right:16px; bottom:18px; z-index:2; display:flex; gap:6px; }
+.hf-puntos span { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.45); }
+.hf-puntos span.on { background:#fff; }
+#hero.hf-activo { padding-bottom:4.5rem !important; }
+@media (max-width:640px) {
+  .hf-pie { left:10px; right:10px; max-width:none; bottom:10px; font-size:.72rem; }
+  .hf-puntos { display:none; }
+}
+
 </style>
 </head>
 <body>
-<section class="hero" id="hero" style="min-height:0; padding: 3rem 1rem 2.5rem;"><div class="hero-content"><div class="hero-year" style="text-transform:lowercase; font-size:0.9rem;">14, 15 y 16 de diciembre de 2026</div><h1>Jornadas Nacionales de Educación Matemática</h1><p class="hero-tagline">Educación Matemática para transformar el futuro: Sustentabilidad y Sociedad en tiempos de IA</p></div></section><section class="section reveal" id="info-evento" style="padding:2rem 0 1rem;"><div class="container"><div class="cards-fichas-grid"><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="card-ficha-label">Fecha</div><div class="card-ficha-value">14, 15 y 16 de diciembre de 2026</div></div><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="card-ficha-label">Ciudad</div><div class="card-ficha-value">Valparaíso</div></div><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><div class="card-ficha-label">Modalidad</div><div class="card-ficha-value">Presencial</div></div><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div class="card-ficha-label">Organiza</div><div class="card-ficha-value">Pontificia Universidad Católica de Valparaíso</div></div></div></div></section><section class="section desc-section reveal" id="descripcion"><div class="container"><p class="desc-text">Bajo esta consigna, la ciudad de Valparaíso y la Pontificia Universidad Católica de Valparaíso se preparan para recibir las Trigésimas Jornadas Nacionales de Educación Matemática, concebidas como un espacio de encuentro, reflexión y diálogo en torno a los desafíos contemporáneos de la educación matemática en un mundo marcado por profundas transformaciones sociales, tecnológicas y ambientales.</p><p class="desc-text">Las Jornadas se proponen como un escenario para compartir y problematizar experiencias de investigación y de práctica en educación matemática, poniendo especial énfasis en el rol de la disciplina en la construcción de una sociedad más sustentable, justa y crítica, así como en las oportunidades y tensiones que emergen con el avance de la inteligencia artificial en los procesos de enseñanza, aprendizaje y formación docente. Conferencias internacionales y nacionales, presentaciones de investigaciones, mesas de discusión, talleres y exposiciones de pósteres conformarán un programa orientado a promover el intercambio académico y profesional entre investigadores, docentes y estudiantes del área.</p><p class="desc-text">La Sociedad Chilena de Educación Matemática y la Pontificia Universidad Católica de Valparaíso tienen el agrado de invitarles a participar en las 30 Jornadas Nacionales de Educación Matemática, que se realizarán los días 14, 15 y 16 de diciembre de 2026, en la ciudad de Valparaíso, Chile. Esperamos que este tradicional encuentro sea, una vez más, un espacio fértil para pensar colectivamente la educación matemática y su contribución a la transformación del futuro.</p><p class="desc-text">Esperamos contar con su valiosa participación.</p><p class="desc-text">¡Bienvenidas y bienvenidos a Valparaíso!</p></div></section>
+<section class="hero hero-fotos" id="hero" style="min-height:0; padding: 3rem 1rem 2.5rem;"><div class="hf-capa"></div><div class="hf-capa"></div><div class="hf-velo"></div><div class="hero-content"><div class="hero-year" style="text-transform:lowercase; font-size:0.9rem;">14, 15 y 16 de diciembre de 2026</div><h1>Jornadas Nacionales de Educación Matemática</h1><p class="hero-tagline">Educación Matemática para transformar el futuro: Sustentabilidad y Sociedad en tiempos de IA</p><a class="hf-boton" href="#" target="_blank" rel="noopener" style="display:none">📷 Ver galería de fotos</a></div><div class="hf-pie"></div><div class="hf-puntos"></div></section>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbwMAQ20D5dTjeWfNDT--gDGKamz2DBsr3x3aqCw9741264trJ5w7YAOOkYR6f3nhrxN/exec?app=fotos&api=galeria', GALERIA = 'https://datoseducativos.cl/JNEM/30JNEM_2026/30JNEM_2026_galeria.html', SEG = 6, MAX = 20;
+  var hero = document.getElementById('hero'); if (!hero) return;
+  var capas = hero.querySelectorAll('.hf-capa'), cual = 0, idx = -1, fotos = [], timer = null;
+  var pie = hero.querySelector('.hf-pie'), puntos = hero.querySelector('.hf-puntos'), boton = hero.querySelector('.hf-boton');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function jsonp(cb) {
+    var n = '_hf' + Date.now(), s = document.createElement('script');
+    window[n] = function (d) { cb(d); try { delete window[n]; } catch (e) {} if (s.parentNode) s.parentNode.removeChild(s); };
+    s.src = API + (API.indexOf('?') < 0 ? '?' : '&') + 'callback=' + n;
+    s.onerror = function () { cb({ fotos: [] }); };
+    document.body.appendChild(s);
+  }
+  function cargar(cb) {
+    var ok = function (d) { cb((d && d.fotos) || []); };
+    if (window.fetch) fetch(API, { redirect: 'follow' }).then(function (r) { return r.json(); }).then(ok).catch(function () { jsonp(ok); });
+    else jsonp(ok);
+  }
+  function precargar(f, ok) {
+    var im = new Image();
+    im.onload = function () { ok(f.img); };
+    im.onerror = function () { if (f.alt) { var b = new Image(); b.onload = function () { ok(f.alt); }; b.src = f.alt; } };
+    im.src = f.img;
+  }
+  function mostrar(i) {
+    var f = fotos[i];
+    precargar(f, function (src) {
+      var sig = capas[1 - cual];
+      sig.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
+      sig.classList.add('on'); capas[cual].classList.remove('on'); cual = 1 - cual;
+      hero.classList.add('hf-activo');
+      var q = (f.personas || []).map(function (p) { return String(p).replace(/\s*\([^()]*\)\s*$/, ''); });
+      pie.innerHTML = '<b>' + esc(f.actividad) + '</b>' + (q.length ? '<br>' + esc(q.slice(0, 4).join(' · ')) + (q.length > 4 ? '…' : '') : '');
+      pie.classList.add('on');
+      for (var k = 0; k < puntos.children.length; k++) puntos.children[k].className = k === i ? 'on' : '';
+    });
+  }
+  function siguiente() { if (fotos.length) { idx = (idx + 1) % fotos.length; mostrar(idx); } }
+  function iniciar(lista) {
+    lista = lista.slice().sort(function (a, b) { return String(b.subida).localeCompare(String(a.subida)); }).slice(0, MAX);
+    if (lista.map(function (f) { return f.id; }).join() === fotos.map(function (f) { return f.id; }).join()) return;
+    fotos = lista;
+    if (boton && GALERIA && fotos.length) { boton.href = GALERIA; boton.style.display = 'inline-block'; }
+    puntos.innerHTML = fotos.length > 1 ? fotos.map(function () { return '<span></span>'; }).join('') : '';
+    if (!fotos.length) return;
+    idx = -1; siguiente();
+    clearInterval(timer);
+    if (fotos.length > 1) timer = setInterval(siguiente, SEG * 1000);
+  }
+  cargar(iniciar);
+  setInterval(function () { cargar(iniciar); }, 5 * 60 * 1000);
+})();
+</script>
+<section class="section reveal" id="info-evento" style="padding:2rem 0 1rem;"><div class="container"><div class="cards-fichas-grid"><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="card-ficha-label">Fecha</div><div class="card-ficha-value">14, 15 y 16 de diciembre de 2026</div></div><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="card-ficha-label">Ciudad</div><div class="card-ficha-value">Valparaíso</div></div><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><div class="card-ficha-label">Modalidad</div><div class="card-ficha-value">Presencial</div></div><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div class="card-ficha-label">Organiza</div><div class="card-ficha-value">Pontificia Universidad Católica de Valparaíso</div></div></div></div></section><section class="section desc-section reveal" id="descripcion"><div class="container"><p class="desc-text">Bajo esta consigna, la ciudad de Valparaíso y la Pontificia Universidad Católica de Valparaíso se preparan para recibir las Trigésimas Jornadas Nacionales de Educación Matemática, concebidas como un espacio de encuentro, reflexión y diálogo en torno a los desafíos contemporáneos de la educación matemática en un mundo marcado por profundas transformaciones sociales, tecnológicas y ambientales.</p><p class="desc-text">Las Jornadas se proponen como un escenario para compartir y problematizar experiencias de investigación y de práctica en educación matemática, poniendo especial énfasis en el rol de la disciplina en la construcción de una sociedad más sustentable, justa y crítica, así como en las oportunidades y tensiones que emergen con el avance de la inteligencia artificial en los procesos de enseñanza, aprendizaje y formación docente. Conferencias internacionales y nacionales, presentaciones de investigaciones, mesas de discusión, talleres y exposiciones de pósteres conformarán un programa orientado a promover el intercambio académico y profesional entre investigadores, docentes y estudiantes del área.</p><p class="desc-text">La Sociedad Chilena de Educación Matemática y la Pontificia Universidad Católica de Valparaíso tienen el agrado de invitarles a participar en las 30 Jornadas Nacionales de Educación Matemática, que se realizarán los días 14, 15 y 16 de diciembre de 2026, en la ciudad de Valparaíso, Chile. Esperamos que este tradicional encuentro sea, una vez más, un espacio fértil para pensar colectivamente la educación matemática y su contribución a la transformación del futuro.</p><p class="desc-text">Esperamos contar con su valiosa participación.</p><p class="desc-text">¡Bienvenidas y bienvenidos a Valparaíso!</p></div></section>
 <script>
 /* Reveal on scroll */
 const _revealObs = new IntersectionObserver(
