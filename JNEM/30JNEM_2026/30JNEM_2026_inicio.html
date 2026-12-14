@@ -876,7 +876,12 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
   }
   function siguiente() { if (fotos.length) { idx = (idx + 1) % fotos.length; mostrar(idx); } }
   function iniciar(lista) {
-    lista = lista.slice().sort(function (a, b) { return String(b.subida).localeCompare(String(a.subida)); }).slice(0, MAX);
+    // orden del programa (día y hora de la actividad; las grupales al final de su día).
+    // Se muestran las MAX fotos de los momentos más recientes del programa, en orden cronológico.
+    var clave = function (f) { return String(f.orden || '') + '|' + String(f.subida || ''); };
+    var conFecha = lista.filter(function (f) { return f.orden && String(f.orden).indexOf('9999') !== 0; });
+    if (conFecha.length) lista = conFecha;                 // «Otras fotos» sin fecha: solo si no hay nada más
+    lista = lista.slice().sort(function (a, b) { return clave(a).localeCompare(clave(b)); }).slice(-MAX);
     if (lista.map(function (f) { return f.id; }).join() === fotos.map(function (f) { return f.id; }).join()) return;
     fotos = lista;
     puntos.innerHTML = fotos.length > 1 ? fotos.map(function () { return '<span></span>'; }).join('') : '';
