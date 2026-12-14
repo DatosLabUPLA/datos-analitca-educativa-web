@@ -795,23 +795,31 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
 #hero.hero-fotos { position:relative; overflow:hidden; }
 #hero.hero-fotos .hero-content { position:relative; z-index:2; }
 .hf-capa { position:absolute; inset:0; background-size:cover; background-position:center; opacity:0; z-index:0;
-  transition:opacity 1.6s ease, transform 9s ease-out; transform:scale(1.06); }
+  transition:opacity 1.6s ease, transform 9s ease-out; transform:scale(1.05); }
 .hf-capa.on { opacity:1; transform:scale(1); }
+/* velo suave: solo oscurece un poco el centro (donde va el texto) y el borde inferior (pie de foto) */
 .hf-velo { position:absolute; inset:0; z-index:1; opacity:0; transition:opacity 1.2s;
-  background:linear-gradient(180deg,rgba(18,40,74,.58) 0%,rgba(22,52,96,.62) 55%,rgba(12,28,54,.85) 100%); }
+  background:radial-gradient(ellipse 60% 55% at 50% 50%, rgba(10,25,50,.30) 0%, rgba(10,25,50,.10) 70%, rgba(10,25,50,0) 100%),
+             linear-gradient(180deg, rgba(0,0,0,0) 70%, rgba(0,0,0,.40) 100%); }
 #hero.hf-activo .hf-velo { opacity:1; }
-#hero.hf-activo h1, #hero.hf-activo .hero-tagline { text-shadow:0 2px 16px rgba(0,0,0,.45); }
-.hf-boton { display:inline-block; margin-top:1.4rem; background:#fff; color:#1f4f8a !important; text-decoration:none !important;
-  font-weight:700; border-radius:30px; padding:.65rem 1.4rem; font-size:.95rem; box-shadow:0 4px 16px rgba(0,0,0,.25); }
-.hf-boton:hover { background:#eef3fa; }
+/* con fotos: banner más alto y texto más pequeño, en un recuadro translúcido */
+#hero.hf-activo { min-height:clamp(420px, 64vh, 700px) !important; display:flex !important; align-items:center; justify-content:center;
+  padding:2rem 1rem 4rem !important; }
+#hero.hf-activo .hero-content { background:rgba(12,30,60,.38); border-radius:16px; padding:1rem 1.6rem 1.1rem; max-width:760px;
+  -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
+#hero.hf-activo .hero-year { font-size:.72rem !important; padding:.25rem .9rem !important; margin-bottom:.5rem !important; }
+#hero.hf-activo h1 { font-size:clamp(1.4rem, 3vw, 2.3rem) !important; line-height:1.15 !important; margin:.35rem 0 .45rem !important; }
+#hero.hf-activo .hero-tagline { font-size:clamp(.85rem, 1.3vw, 1.05rem) !important; line-height:1.4 !important; margin:0 !important; }
+#hero.hf-activo h1, #hero.hf-activo .hero-tagline, #hero.hf-activo .hero-year { text-shadow:0 1px 4px rgba(0,0,0,.6), 0 0 18px rgba(0,0,0,.35); }
 .hf-pie { position:absolute; left:16px; bottom:14px; z-index:2; text-align:left; font-size:.8rem; line-height:1.4; color:#fff;
-  max-width:min(70%,640px); background:rgba(0,0,0,.40); border-radius:10px; padding:6px 10px; opacity:0; transition:opacity .8s; }
+  max-width:min(70%,640px); background:rgba(0,0,0,.45); border-radius:10px; padding:6px 10px; opacity:0; transition:opacity .8s; }
 .hf-pie.on { opacity:1; }
 .hf-puntos { position:absolute; right:16px; bottom:18px; z-index:2; display:flex; gap:6px; }
-.hf-puntos span { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.45); }
+.hf-puntos span { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.5); }
 .hf-puntos span.on { background:#fff; }
-#hero.hf-activo { padding-bottom:4.5rem !important; }
 @media (max-width:640px) {
+  #hero.hf-activo { min-height:380px !important; padding:1.5rem .75rem 4.2rem !important; }
+  #hero.hf-activo .hero-content { padding:.8rem 1rem; }
   .hf-pie { left:10px; right:10px; max-width:none; bottom:10px; font-size:.72rem; }
   .hf-puntos { display:none; }
 }
@@ -819,13 +827,13 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
 </style>
 </head>
 <body>
-<section class="hero hero-fotos" id="hero" style="min-height:0; padding: 3rem 1rem 2.5rem;"><div class="hf-capa"></div><div class="hf-capa"></div><div class="hf-velo"></div><div class="hero-content"><div class="hero-year" style="text-transform:lowercase; font-size:0.9rem;">14, 15 y 16 de diciembre de 2026</div><h1>Jornadas Nacionales de Educación Matemática</h1><p class="hero-tagline">Educación Matemática para transformar el futuro: Sustentabilidad y Sociedad en tiempos de IA</p><a class="hf-boton" href="#" target="_blank" rel="noopener" style="display:none">📷 Ver galería de fotos</a></div><div class="hf-pie"></div><div class="hf-puntos"></div></section>
+<section class="hero hero-fotos" id="hero" style="min-height:0; padding: 3rem 1rem 2.5rem;"><div class="hf-capa"></div><div class="hf-capa"></div><div class="hf-velo"></div><div class="hero-content"><div class="hero-year" style="text-transform:lowercase; font-size:0.9rem;">14, 15 y 16 de diciembre de 2026</div><h1>Jornadas Nacionales de Educación Matemática</h1><p class="hero-tagline">Educación Matemática para transformar el futuro: Sustentabilidad y Sociedad en tiempos de IA</p></div><div class="hf-pie"></div><div class="hf-puntos"></div></section>
 <script>
 (function () {
-  var API = 'https://script.google.com/macros/s/AKfycbwMAQ20D5dTjeWfNDT--gDGKamz2DBsr3x3aqCw9741264trJ5w7YAOOkYR6f3nhrxN/exec?app=fotos&api=galeria', GALERIA = 'https://datoseducativos.cl/JNEM/30JNEM_2026/30JNEM_2026_galeria.html', SEG = 6, MAX = 20;
+  var API = 'https://script.google.com/macros/s/AKfycbwMAQ20D5dTjeWfNDT--gDGKamz2DBsr3x3aqCw9741264trJ5w7YAOOkYR6f3nhrxN/exec?app=fotos&api=galeria', SEG = 6, MAX = 20;
   var hero = document.getElementById('hero'); if (!hero) return;
   var capas = hero.querySelectorAll('.hf-capa'), cual = 0, idx = -1, fotos = [], timer = null;
-  var pie = hero.querySelector('.hf-pie'), puntos = hero.querySelector('.hf-puntos'), boton = hero.querySelector('.hf-boton');
+  var pie = hero.querySelector('.hf-pie'), puntos = hero.querySelector('.hf-puntos');
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function jsonp(cb) {
     var n = '_hf' + Date.now(), s = document.createElement('script');
@@ -863,7 +871,6 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
     lista = lista.slice().sort(function (a, b) { return String(b.subida).localeCompare(String(a.subida)); }).slice(0, MAX);
     if (lista.map(function (f) { return f.id; }).join() === fotos.map(function (f) { return f.id; }).join()) return;
     fotos = lista;
-    if (boton && GALERIA && fotos.length) { boton.href = GALERIA; boton.style.display = 'inline-block'; }
     puntos.innerHTML = fotos.length > 1 ? fotos.map(function () { return '<span></span>'; }).join('') : '';
     if (!fotos.length) return;
     idx = -1; siguiente();
