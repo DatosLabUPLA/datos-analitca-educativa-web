@@ -821,22 +821,32 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
 .hf-pie.on { opacity:1; }
 .hf-cuando { opacity:.85; font-size:.92em; }
 .hf-puntos { position:absolute; right:16px; bottom:18px; z-index:2; display:flex; gap:6px; }
-.hf-puntos span { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.5); }
+.hf-puntos span { width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.5); cursor:pointer; }
 .hf-puntos span.on { background:#fff; }
+.hf-puntos .hf-cont { width:auto; height:auto; border-radius:10px; background:rgba(0,0,0,.45); color:#fff; font-size:.75rem; padding:2px 8px; cursor:default; }
+/* flechas para recorrer las fotos */
+.hf-flecha { position:absolute; top:50%; transform:translateY(-50%); z-index:3; width:42px; height:42px; border-radius:50%; border:0;
+  background:rgba(0,0,0,.35); color:#fff; font-size:26px; line-height:42px; text-align:center; cursor:pointer; padding:0;
+  display:none; transition:background .2s; }
+.hf-flecha:hover, .hf-flecha:focus-visible { background:rgba(0,0,0,.6); outline:none; }
+.hf-ant { left:14px; } .hf-sig { right:14px; }
+#hero.hf-varias .hf-flecha { display:block; }
 @media (max-width:640px) {
   #hero.hf-activo { min-height:300px !important; padding:1rem .75rem 4.2rem !important; }
   #hero.hf-activo .hero-content { padding:.8rem 1rem; }
   .hf-pie { left:10px; right:10px; max-width:none; bottom:10px; font-size:.72rem; }
   .hf-puntos { display:none; }
+  .hf-flecha { width:34px; height:34px; font-size:20px; line-height:34px; top:46%; }
+  .hf-ant { left:6px; } .hf-sig { right:6px; }
 }
 
 </style>
 </head>
 <body>
-<section class="hero hero-fotos" id="hero" style="min-height:0; padding: 3rem 1rem 2.5rem;"><div class="hf-capa"></div><div class="hf-capa"></div><div class="hf-velo"></div><div class="hero-content"><div class="hero-year" style="text-transform:lowercase; font-size:0.9rem;">14, 15 y 16 de diciembre de 2026</div><h1>Jornadas Nacionales de Educación Matemática</h1><p class="hero-tagline">Educación Matemática para transformar el futuro: Sustentabilidad y Sociedad en tiempos de IA</p></div><div class="hf-pie"></div><div class="hf-puntos"></div></section>
+<section class="hero hero-fotos" id="hero" style="min-height:0; padding: 3rem 1rem 2.5rem;"><div class="hf-capa"></div><div class="hf-capa"></div><div class="hf-velo"></div><div class="hero-content"><div class="hero-year" style="text-transform:lowercase; font-size:0.9rem;">14, 15 y 16 de diciembre de 2026</div><h1>Jornadas Nacionales de Educación Matemática</h1><p class="hero-tagline">Educación Matemática para transformar el futuro: Sustentabilidad y Sociedad en tiempos de IA</p></div><div class="hf-pie"></div><div class="hf-puntos"></div><button type="button" class="hf-flecha hf-ant" aria-label="Foto anterior">&#8249;</button><button type="button" class="hf-flecha hf-sig" aria-label="Foto siguiente">&#8250;</button></section>
 <script>
 (function () {
-  var API = 'https://script.google.com/macros/s/AKfycbwMAQ20D5dTjeWfNDT--gDGKamz2DBsr3x3aqCw9741264trJ5w7YAOOkYR6f3nhrxN/exec?app=fotos&api=galeria', SEG = 6, MAX = 20;
+  var API = 'https://script.google.com/macros/s/AKfycbwMAQ20D5dTjeWfNDT--gDGKamz2DBsr3x3aqCw9741264trJ5w7YAOOkYR6f3nhrxN/exec?app=fotos&api=galeria', SEG = 6, MAX = 0;
   var hero = document.getElementById('hero'); if (!hero) return;
   var capas = hero.querySelectorAll('.hf-capa'), cual = 0, idx = -1, fotos = [], timer = null;
   var pie = hero.querySelector('.hf-pie'), puntos = hero.querySelector('.hf-puntos');
@@ -871,24 +881,48 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
       pie.innerHTML = '<b>' + esc(f.actividad) + '</b>' + (cuando ? '<br><span class="hf-cuando">' + esc(cuando) + '</span>' : '') +
         (q.length ? '<br>' + esc(q.slice(0, 3).join(' · ')) + (q.length > 3 ? ' y ' + (q.length - 3) + ' más' : '') : '');
       pie.classList.add('on');
-      for (var k = 0; k < puntos.children.length; k++) puntos.children[k].className = k === i ? 'on' : '';
+      if (fotos.length > 15) puntos.innerHTML = '<span class="hf-cont">' + (i + 1) + ' / ' + fotos.length + '</span>';
+      else for (var k = 0; k < puntos.children.length; k++) puntos.children[k].className = k === i ? 'on' : '';
     });
   }
   function siguiente() { if (fotos.length) { idx = (idx + 1) % fotos.length; mostrar(idx); } }
+  function ir(i) { if (!fotos.length) return; idx = (i + fotos.length) % fotos.length; mostrar(idx); reiniciar(); }
+  function reiniciar() { clearInterval(timer); if (fotos.length > 1) timer = setInterval(siguiente, SEG * 1000); }
+  // flechas, puntos, deslizar con el dedo y teclado
+  hero.querySelector('.hf-ant').addEventListener('click', function () { ir(idx - 1); });
+  hero.querySelector('.hf-sig').addEventListener('click', function () { ir(idx + 1); });
+  puntos.addEventListener('click', function (e) {
+    var k = Array.prototype.indexOf.call(puntos.children, e.target);
+    if (k >= 0 && fotos.length <= 15) ir(k);
+  });
+  var x0 = null;
+  hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  hero.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 45 && fotos.length > 1) ir(idx + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+  hero.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') ir(idx - 1); else if (e.key === 'ArrowRight') ir(idx + 1);
+  });
   function iniciar(lista) {
-    // orden del programa (día y hora de la actividad; las grupales al final de su día).
-    // Se muestran las MAX fotos de los momentos más recientes del programa, en orden cronológico.
-    var clave = function (f) { return String(f.orden || '') + '|' + String(f.subida || ''); };
-    var conFecha = lista.filter(function (f) { return f.orden && String(f.orden).indexOf('9999') !== 0; });
-    if (conFecha.length) lista = conFecha;                 // «Otras fotos» sin fecha: solo si no hay nada más
-    lista = lista.slice().sort(function (a, b) { return clave(a).localeCompare(clave(b)); }).slice(-MAX);
+    // Día más reciente primero (hoy; si aún no hay fotos de hoy, ayer…); dentro de cada día, el orden del
+    // programa (hora de la actividad; las grupales al final del día). Después sigue con los días anteriores
+    // y, al terminar, vuelve a empezar. Las «Otras fotos» sin fecha van al final.
+    var dia = function (f) { var o = String(f.orden || ''); return /^\d{4}-\d{2}-\d{2}/.test(o) && o.indexOf('9999') !== 0 ? o.slice(0, 10) : ''; };
+    lista = lista.slice().sort(function (a, b) {
+      var da = dia(a), db = dia(b);
+      if (da !== db) return !da ? 1 : !db ? -1 : db.localeCompare(da);
+      return String(a.orden || '').localeCompare(String(b.orden || '')) || String(a.subida || '').localeCompare(String(b.subida || ''));
+    });
+    if (MAX > 0) lista = lista.slice(0, MAX);
     if (lista.map(function (f) { return f.id; }).join() === fotos.map(function (f) { return f.id; }).join()) return;
     fotos = lista;
-    puntos.innerHTML = fotos.length > 1 ? fotos.map(function () { return '<span></span>'; }).join('') : '';
+    puntos.innerHTML = fotos.length > 1 && fotos.length <= 15 ? fotos.map(function () { return '<span></span>'; }).join('') : '';
+    hero.classList.toggle('hf-varias', fotos.length > 1);
     if (!fotos.length) return;
     idx = -1; siguiente();
-    clearInterval(timer);
-    if (fotos.length > 1) timer = setInterval(siguiente, SEG * 1000);
+    reiniciar();
   }
   cargar(iniciar);
   setInterval(function () { cargar(iniciar); }, 5 * 60 * 1000);
