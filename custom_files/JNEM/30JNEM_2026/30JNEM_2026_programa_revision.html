@@ -1062,7 +1062,7 @@ const evTitulo = t => `${NOMBRE_EV} · ` + (t.kind==='poster' ? 'Póster: ' : t.
 const evDesc = t => t.kind==='poster' ? `Póster · ${t.tema_n}\n${t.sala} · Panel ${t.panel}\nAutores: ${t.aut.join(', ')}\n${t.inst.join('; ')}`
   : t.kind==='conf' ? `${t.tipo}\n${t.t||'Título por confirmar'}\n${(t.pers||[]).map(p=>`${p.rol?p.rol+': ':''}${p.n}${p.inst?' ('+p.inst+')':''}`).join('\n')}`
   : t.kind==='taller' ? `Taller · parte ${t.parte} de 2 · ${t.tema_n}\n${t.sala}\nAutores: ${t.aut.join(', ')}\n${t.inst.join('; ')}`
-  : `${t.tipo} · ${t.tema_n}\nSesión ${t.s} · ${t.sala}\nAutores: ${t.aut.join(', ')}\n${t.inst.join('; ')}`;
+  : `${t.tipo} · ${t.tema_n}\nLugar: ${t.sala}\nAutores: ${t.aut.join(', ')}\n${t.inst.join('; ')}`;
 const evLugar = t => [t.sala, t.panel?'Panel '+t.panel:'', DATA.lugar||NOMBRE_EV].filter(Boolean).join(' · ');
 const gcal = t => 'https://calendar.google.com/calendar/render?action=TEMPLATE'
   + '&text='+encodeURIComponent(evTitulo(t)) + '&dates='+t.u0+'/'+t.u1
@@ -1144,6 +1144,8 @@ const unicos = (A,kind) => new Set(A.filter(t=>t.kind===kind).map(t=>t.fav)).siz
 const partes = A=>{ const c=unicos(A,'conf'), t=unicos(A,'trab'), w=unicos(A,'taller'), p=unicos(A,'poster');
   return [c?`${c} conferencia${c>1?'s':''}`:'', t?`${t} trabajo${t>1?'s':''}`:'', w?`${w} taller${w>1?'es':''}`:'', p?`${p} póster${p>1?'es':''}`:''].filter(Boolean).join(' · '); };
 
+// «Lugar: CC 013» (solo si hay sala)
+const lugarTxt = sala => sala ? `Lugar: ${esc(sala)}` : '';
 // Sesiones paralelas: por código de temática (ALG, ARG, ARI…) y, a igualdad, por sala
 const ordenSes = (a,b)=> String(a.tema||'').localeCompare(String(b.tema||''),'es') || salaN(a.sala)-salaN(b.sala);
 function sesionesDe(fid){
@@ -1250,7 +1252,7 @@ function confUnica(t,off){
   const ps = t.pers||[];
   const inst = [...new Set(ps.map(p=>[p.inst, p.pais && norm(p.pais)!=='chile' ? p.pais : ''].filter(Boolean).join(', ')).filter(Boolean))].join(' · ');
   return `<div class="conf1${off?' off':''}" data-id="${t.id}">${star(t)}
-    <div class="c1-h"><span class="badge">${esc(t.tipo)}</span>${t.sala?`<span class="cp">${esc(t.sala)}</span>`:''}${notaChip(t)}</div>
+    <div class="c1-h"><span class="badge">${esc(t.tipo)}</span>${t.sala?`<span class="cp">${lugarTxt(t.sala)}</span>`:''}${notaChip(t)}</div>
     <div class="ct">${titulo(t)}</div>
     <div class="row">${avs(t,38)}<div class="cp">${personasTxt(t)}${inst?`<span class="ci">${resaltar(inst)}</span>`:''}</div></div></div>`;
 }
@@ -1259,13 +1261,13 @@ function confCard(t,off){
   const ps = t.pers||[];
   const inst = [...new Set(ps.map(p=>p.inst).filter(Boolean))].join(' · ');
   return `<div class="cc${off?' off':''}" data-id="${t.id}">${star(t)}
-    <div class="ses-h"><span>${esc(t.sala)}</span><span class="badge">${esc(t.tipo.replace('Conferencia ',''))}</span></div>${notaChip(t)}
+    <div class="ses-h"><span>${lugarTxt(t.sala)}</span><span class="badge">${esc(t.tipo.replace('Conferencia ',''))}</span></div>${notaChip(t)}
     <div class="ct">${titulo(t)}</div>
     <div class="row">${avs(t,38)}<div class="nm">${ps.map(p=>resaltar(p.n)).join(', ')}${inst?`<span>${resaltar(inst)}</span>`:''}</div></div></div>`;
 }
 function tallerCard(t,off){
   return `<div class="cc${off?' off':''}" data-id="${t.id}" style="--cc:var(--c-talleres)">${star(t)}
-    <div class="ses-h"><span>${esc(t.sala)}</span><span class="tchip" style="background:${TC[t.tema]||'var(--c-talleres)'}">${esc(t.tema)}</span></div>
+    <div class="ses-h"><span>${lugarTxt(t.sala)}</span><span class="tchip" style="background:${TC[t.tema]||'var(--c-talleres)'}">${esc(t.tema)}</span></div>
     <div class="ct">${npTag(t)}${titulo(t)}</div>
     <div class="aa">${autHtml(t)}</div>
     <div class="aa ins">${resaltar(t.inst.join(' · '))}</div>
@@ -1273,7 +1275,7 @@ function tallerCard(t,off){
 }
 function sesion(s,okSet,act){
   return `<div class="ses" style="--tc:${TC[s.tema]}">
-    <div class="ses-h"><span>${esc(s.sala)}</span><span>${s.s} · ${s.tema}</span></div>
+    <div class="ses-h"><span>${lugarTxt(s.sala)}</span><span>${esc(s.tema)}</span></div>
     <div class="ses-t">${esc(s.tema_n)}</div>
     ${rolesHtml(ROLES.mod[s.s], (ROLES.encs||{})[s.s] || ROLES.enc[s.ts[0].f+'|'+s.ts[0].ks])}
     ${s.ts.map(t=>`<div class="tal${act&&!okSet.has(t.id)?' off':''}" data-id="${t.id}"><div class="hh">${t.ini}</div><div><div class="tt">${npTag(t)}${resaltar(t.t)}</div><div class="aa">${autHtml(t)}</div><div class="aa ins">${resaltar(t.inst.join(' · '))}</div></div>${star(t)}</div>`).join('')}
@@ -1308,7 +1310,7 @@ function lista(ok){
     if(t.f!==fr){ fr=t.f; grp=''; html+=`<div class="l-fr" style="border-color:var(--c-${f.tipo})"><b>${esc(f.t)}</b><span>${f.ini} – ${f.fin}${f.lugar?' · '+esc(f.lugar):''}</span></div>`;
       if(!busca()){ const n=ok.filter(o=>o.kind==='poster'&&o.f===t.f).length; if(n) html+=`<div class="plegado">${n} pósteres en este turno <button class="pst-btn" data-verpost="${t.s}">Ver pósteres →</button></div>`; } }
     if(t.kind==='poster'){ if(!busca()) return; const g='P'+t.sala; if(g!==grp){ grp=g; html+=`<div class="l-ses" style="--tc:var(--pri)">Pósteres · ${esc(t.sala)}</div>`; } html+=item(t); return; }
-    if(t.kind==='trab' && t.s!==grp){ grp=t.s; html+=`<div class="l-ses" style="--tc:${TC[t.tema]}"><span class="tchip" style="background:${TC[t.tema]}">${t.tema}</span>${esc(t.tema_n)} · ${esc(t.sala)}</div>`; }
+    if(t.kind==='trab' && t.s!==grp){ grp=t.s; html+=`<div class="l-ses" style="--tc:${TC[t.tema]}"><span class="tchip" style="background:${TC[t.tema]}">${t.tema}</span>${esc(t.tema_n)}${t.sala?' · '+lugarTxt(t.sala):''}</div>`; }
     html+= t.kind==='conf' ? itemConf(t) : item(t);
   });
   return html;
@@ -1379,7 +1381,7 @@ function modal(id, refresco){
     let donde;
     if(t.kind==='poster') donde = `${esc(t.sala)} · <b>Panel ${t.panel}</b>${(t.partes||1)>1?' (mismo panel en todos los turnos)':` (${esc(f.t)})`}`;
     else if(t.kind==='taller') donde = `${esc(t.sala)} (mismo lugar en ambas partes)`;
-    else donde = `${esc(t.sala)} · sesión ${t.s} (${esc(f.t)})`;
+    else donde = `${esc(t.sala)} (${esc(f.t)})`;
     let cuandoT = cuando;
     if(t.kind==='taller'){
       cuandoT = `<dt>Cuándo</dt><dd>${T.filter(x=>x.fav===t.fav).sort(ordenItems).map(x=>`Parte ${x.parte}: ${esc(FR[frIdx[x.f]].etiqueta)} · ${x.ini}–${x.fin}`).join('<br>')}</dd>`;
@@ -1439,7 +1441,7 @@ function impresion(items, tit, sub, completo){
       const ses = {}; its.filter(t=>t.kind==='trab').forEach(t=>(ses[t.s] ||= []).push(t));
       Object.values(ses).sort((a,b)=>ordenSes(a[0],b[0])).forEach(ts=>{
         ts.sort((a,b)=>a.o-b.o);
-        h += `<div class="p-s"><div class="p-sh">${esc(ts[0].sala)} · ${ts[0].s} · ${esc(ts[0].tema_n)}</div>${tabla(ts.map(t=>[t.ini,t.t,`${autPlano(t)} — ${t.inst.join('; ')}`]))}</div>`;
+        h += `<div class="p-s"><div class="p-sh">${esc(ts[0].tema_n)}${ts[0].sala?' · Lugar: '+esc(ts[0].sala):''}</div>${tabla(ts.map(t=>[t.ini,t.t,`${autPlano(t)} — ${t.inst.join('; ')}`]))}</div>`;
       });
       h += `</div></div>`;
     });
