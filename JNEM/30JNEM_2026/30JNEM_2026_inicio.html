@@ -846,7 +846,7 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
 <section class="hero hero-fotos" id="hero" style="min-height:0; padding: 3rem 1rem 2.5rem;"><div class="hf-capa"></div><div class="hf-capa"></div><div class="hf-velo"></div><div class="hero-content"><div class="hero-year" style="text-transform:lowercase; font-size:0.9rem;">14, 15 y 16 de diciembre de 2026</div><h1>Jornadas Nacionales de Educación Matemática</h1><p class="hero-tagline">Educación Matemática para transformar el futuro: Sustentabilidad y Sociedad en tiempos de IA</p></div><div class="hf-pie"></div><div class="hf-puntos"></div><button type="button" class="hf-flecha hf-ant" aria-label="Foto anterior">&#8249;</button><button type="button" class="hf-flecha hf-sig" aria-label="Foto siguiente">&#8250;</button></section>
 <script>
 (function () {
-  var API = 'https://script.google.com/macros/s/AKfycbwMAQ20D5dTjeWfNDT--gDGKamz2DBsr3x3aqCw9741264trJ5w7YAOOkYR6f3nhrxN/exec?app=fotos&api=galeria', SEG = 6, MAX = 0;
+  var API = 'https://script.google.com/macros/s/AKfycbwMAQ20D5dTjeWfNDT--gDGKamz2DBsr3x3aqCw9741264trJ5w7YAOOkYR6f3nhrxN/exec?app=fotos&api=galeria', JSONWEB = 'https://datoseducativos.cl/JNEM/30JNEM_2026/fotos/galeria.json', SEG = 6, MAX = 0, CLAVE = 'hf_fotos_30jnem';
   var hero = document.getElementById('hero'); if (!hero) return;
   var capas = hero.querySelectorAll('.hf-capa'), cual = 0, idx = -1, fotos = [], timer = null;
   var pie = hero.querySelector('.hf-pie'), puntos = hero.querySelector('.hf-puntos');
@@ -858,10 +858,20 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
     s.onerror = function () { cb({ fotos: [] }); };
     document.body.appendChild(s);
   }
+  function guardar(l) { try { localStorage.setItem(CLAVE, JSON.stringify(l)); } catch (e) {} }
+  function guardadas() { try { return JSON.parse(localStorage.getItem(CLAVE) || '[]') || []; } catch (e) { return []; } }
+  // 1.º la copia estática del sitio (rápida); si falla o está vacía, el servicio de Apps Script (más lento)
   function cargar(cb) {
-    var ok = function (d) { cb((d && d.fotos) || []); };
-    if (window.fetch) fetch(API, { redirect: 'follow' }).then(function (r) { return r.json(); }).then(ok).catch(function () { jsonp(ok); });
-    else jsonp(ok);
+    var ok = function (d) { var l = (d && d.fotos) || []; if (l.length) guardar(l); cb(l); };
+    var api = function () {
+      if (window.fetch) fetch(API, { redirect: 'follow' }).then(function (r) { return r.json(); }).then(ok).catch(function () { jsonp(ok); });
+      else jsonp(ok);
+    };
+    if (!JSONWEB || !window.fetch) return api();
+    fetch(JSONWEB + '?v=' + Math.floor(Date.now() / 60000), { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) { if (d && d.fotos && d.fotos.length) ok(d); else api(); })
+      .catch(api);
   }
   function precargar(f, ok) {
     var im = new Image();
@@ -871,7 +881,19 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
   }
   function mostrar(i) {
     var f = fotos[i];
-    precargar(f, function (src) {
+    if (!hero.classList.contains('hf-activo') && f.thumb && f.thumb !== f.img) {
+      precargar({ img: f.thumb, alt: f.altThumb }, function (src) {
+        if (hero.classList.contains('hf-activo')) return;
+        poner(f, src);
+        precargar(f, function (g) { if (fotos[idx] === f) capas[cual].style.setProperty('--hf-img', 'url("' + g.replace(/"/g, '%22') + '")'); });
+      });
+      return;
+    }
+    precargar(f, function (src) { poner(f, src); });
+  }
+  function poner(f, src) {
+    var i = fotos.indexOf(f);
+    (function () {
       var sig = capas[1 - cual];
       sig.style.setProperty('--hf-img', 'url("' + src.replace(/"/g, '%22') + '")');
       sig.classList.add('on'); capas[cual].classList.remove('on'); cual = 1 - cual;
@@ -883,7 +905,7 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
       pie.classList.add('on');
       if (fotos.length > 15) puntos.innerHTML = '<span class="hf-cont">' + (i + 1) + ' / ' + fotos.length + '</span>';
       else for (var k = 0; k < puntos.children.length; k++) puntos.children[k].className = k === i ? 'on' : '';
-    });
+    })();
   }
   function siguiente() { if (fotos.length) { idx = (idx + 1) % fotos.length; mostrar(idx); } }
   function ir(i) { if (!fotos.length) return; idx = (i + fotos.length) % fotos.length; mostrar(idx); reiniciar(); }
@@ -924,8 +946,14 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
     idx = -1; siguiente();
     reiniciar();
   }
+  var previas = guardadas();          // las de la visita anterior: se ven al instante
+  if (previas.length) iniciar(previas);
+  var ultima = Date.now();
   cargar(iniciar);
-  setInterval(function () { cargar(iniciar); }, 5 * 60 * 1000);
+  // sin consultas periódicas: si la página quedó abierta y se vuelve a ella después de un rato, se revisa si hay fotos nuevas
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && Date.now() - ultima > 15 * 60 * 1000) { ultima = Date.now(); cargar(iniciar); }
+  });
 })();
 </script>
 <section class="section reveal" id="info-evento" style="padding:2rem 0 1rem;"><div class="container"><div class="cards-fichas-grid"><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="card-ficha-label">Fecha</div><div class="card-ficha-value">14, 15 y 16 de diciembre de 2026</div></div><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="card-ficha-label">Ciudad</div><div class="card-ficha-value">Valparaíso</div></div><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><div class="card-ficha-label">Modalidad</div><div class="card-ficha-value">Presencial</div></div><div class="card-ficha"><div class="card-ficha-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div class="card-ficha-label">Organiza</div><div class="card-ficha-value">Pontificia Universidad Católica de Valparaíso</div></div></div></div></section><section class="section desc-section reveal" id="descripcion"><div class="container"><p class="desc-text">Bajo esta consigna, la ciudad de Valparaíso y la Pontificia Universidad Católica de Valparaíso se preparan para recibir las Trigésimas Jornadas Nacionales de Educación Matemática, concebidas como un espacio de encuentro, reflexión y diálogo en torno a los desafíos contemporáneos de la educación matemática en un mundo marcado por profundas transformaciones sociales, tecnológicas y ambientales.</p><p class="desc-text">Las Jornadas se proponen como un escenario para compartir y problematizar experiencias de investigación y de práctica en educación matemática, poniendo especial énfasis en el rol de la disciplina en la construcción de una sociedad más sustentable, justa y crítica, así como en las oportunidades y tensiones que emergen con el avance de la inteligencia artificial en los procesos de enseñanza, aprendizaje y formación docente. Conferencias internacionales y nacionales, presentaciones de investigaciones, mesas de discusión, talleres y exposiciones de pósteres conformarán un programa orientado a promover el intercambio académico y profesional entre investigadores, docentes y estudiantes del área.</p><p class="desc-text">La Sociedad Chilena de Educación Matemática y la Pontificia Universidad Católica de Valparaíso tienen el agrado de invitarles a participar en las 30 Jornadas Nacionales de Educación Matemática, que se realizarán los días 14, 15 y 16 de diciembre de 2026, en la ciudad de Valparaíso, Chile. Esperamos que este tradicional encuentro sea, una vez más, un espacio fértil para pensar colectivamente la educación matemática y su contribución a la transformación del futuro.</p><p class="desc-text">Esperamos contar con su valiosa participación.</p><p class="desc-text">¡Bienvenidas y bienvenidos a Valparaíso!</p></div></section>
