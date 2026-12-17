@@ -819,6 +819,7 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
 .hf-pie { position:absolute; left:16px; bottom:14px; z-index:2; text-align:left; font-size:.8rem; line-height:1.4; color:#fff;
   max-width:min(70%,640px); background:rgba(0,0,0,.45); border-radius:10px; padding:6px 10px; opacity:0; transition:opacity .8s; }
 .hf-pie.on { opacity:1; }
+.hf-pie .hf-pres { font-style:italic; }
 .hf-cuando { opacity:.85; font-size:.92em; }
 .hf-resto { display:none; }
 .hf-pie.hf-abierto .hf-resto { display:inline; }
@@ -906,7 +907,8 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
       var q = f.personas || [];
       var cuando = [f.dia, f.inicio, f.sala].filter(Boolean).join(' · ');
       var VER = 4;   // personas visibles; desde la 5.ª, un botón «y N más» despliega a todas
-      pie.innerHTML = '<b>' + esc(f.actividad) + '</b>' + (cuando ? '<br><span class="hf-cuando">' + esc(cuando) + '</span>' : '') +
+      pie.innerHTML = '<b>' + esc(f.encabezado || f.actividad) + '</b>' +
+        (f.presentacion ? '<br><span class="hf-pres">' + esc(f.presentacion) + '</span>' : '') + (cuando ? '<br><span class="hf-cuando">' + esc(cuando) + '</span>' : '') +
         (q.length ? '<br>' + esc(q.slice(0, VER).join(' · ')) +
           (q.length > VER ? '<span class="hf-resto"> · ' + esc(q.slice(VER).join(' · ')) + '</span>' +
             ' <button type="button" class="hf-mas">y ' + (q.length - VER) + ' más</button>' : '') : '');
