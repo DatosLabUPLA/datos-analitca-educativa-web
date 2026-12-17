@@ -952,7 +952,8 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
     lista = lista.slice().sort(function (a, b) {
       var da = dia(a), db = dia(b);
       if (da !== db) return !da ? 1 : !db ? -1 : db.localeCompare(da);
-      return String(a.orden || '').localeCompare(String(b.orden || '')) || String(a.subida || '').localeCompare(String(b.subida || ''));
+      var sub = function (f) { return String(f.subida || '').replace(/ (\d):/, ' 0$1:'); };
+      return String(a.orden || '').localeCompare(String(b.orden || '')) || sub(a).localeCompare(sub(b));
     });
     if (MAX > 0) lista = lista.slice(0, MAX);
     if (lista.map(function (f) { return f.id; }).join() === fotos.map(function (f) { return f.id; }).join()) return;
