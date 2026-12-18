@@ -837,9 +837,13 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
 .hf-flecha:hover, .hf-flecha:focus-visible { background:rgba(0,0,0,.6); outline:none; }
 .hf-ant { left:14px; } .hf-sig { right:14px; }
 #hero.hf-varias .hf-flecha { display:block; }
+/* celular: arriba una sola línea con el nombre; abajo, el pie completo */
 @media (max-width:640px) {
-  #hero.hf-activo { min-height:300px !important; padding:1rem .75rem 4.2rem !important; }
-  #hero.hf-activo .hero-content { padding:.8rem 1rem; }
+  #hero.hf-activo { min-height:300px !important; padding:.7rem .6rem 4.2rem !important; }
+  #hero.hf-activo .hero-content { padding:.35rem .7rem; border-radius:12px; max-width:100%; }
+  #hero.hf-activo .hero-year, #hero.hf-activo .hero-tagline { display:none !important; }
+  #hero.hf-activo h1 { font-size:clamp(.72rem, 3.6vw, 1.1rem) !important; white-space:nowrap; margin:0 !important; }
+  #hero.hf-activo h1::before { content:"30 "; }
   .hf-pie { left:10px; right:10px; max-width:none; bottom:10px; font-size:.72rem; }
   .hf-puntos { display:none; }
   .hf-flecha { width:34px; height:34px; font-size:20px; line-height:34px; top:46%; }
@@ -903,21 +907,33 @@ details[open] .contrib-abrev-title::before { content:'▾ '; }
       var sig = capas[1 - cual];
       sig.style.setProperty('--hf-img', 'url("' + src.replace(/"/g, '%22') + '")');
       sig.classList.add('on'); capas[cual].classList.remove('on'); cual = 1 - cual;
-      hero.classList.add('hf-activo');
+      if (!hero.classList.contains('hf-activo')) { hero.classList.add('hf-activo'); ajustarTitulo(); }
       var q = f.personas || [];
       var cuando = [f.dia, f.inicio, f.sala].filter(Boolean).join(' · ');
       var VER = 4;   // personas visibles; desde la 5.ª, un botón «y N más» despliega a todas
+      var lista = function (arr) {
+        return esc(arr.slice(0, VER).join(' · ')) +
+          (arr.length > VER ? '<span class="hf-resto"> · ' + esc(arr.slice(VER).join(' · ')) + '</span>' +
+            ' <button type="button" class="hf-mas">y ' + (arr.length - VER) + ' más</button>' : '');
+      };
       pie.innerHTML = '<b>' + esc(f.encabezado || f.actividad) + '</b>' +
         (f.presentacion ? '<br><span class="hf-pres">' + esc(f.presentacion) + '</span>' : '') + (cuando ? '<br><span class="hf-cuando">' + esc(cuando) + '</span>' : '') +
-        (q.length ? '<br>' + esc(q.slice(0, VER).join(' · ')) +
-          (q.length > VER ? '<span class="hf-resto"> · ' + esc(q.slice(VER).join(' · ')) + '</span>' +
-            ' <button type="button" class="hf-mas">y ' + (q.length - VER) + ' más</button>' : '') : '');
+        (q.length ? '<br>' + lista(q) : '');
       pie.classList.remove('hf-abierto');
       pie.classList.add('on');
       if (fotos.length > 15) puntos.innerHTML = '<span class="hf-cont">' + (i + 1) + ' / ' + fotos.length + '</span>';
       else for (var k = 0; k < puntos.children.length; k++) puntos.children[k].className = k === i ? 'on' : '';
     })();
   }
+  // celular: el título va en una sola línea; si no cabe con la letra del sitio, se achica hasta que quepa
+  function ajustarTitulo() {
+    var h1 = hero.querySelector('h1'); if (!h1) return;
+    h1.style.removeProperty('font-size');
+    if (window.innerWidth > 640) return;
+    var fs = parseFloat(getComputedStyle(h1).fontSize) || 14;
+    while (h1.scrollWidth > h1.clientWidth + 1 && fs > 9) { fs -= 0.5; h1.style.setProperty('font-size', fs + 'px', 'important'); }
+  }
+  window.addEventListener('resize', function () { if (hero.classList.contains('hf-activo')) ajustarTitulo(); });
   // «y N más»: despliega a todas las personas y pausa el carrusel hasta cerrarlo o cambiar de foto
   pie.addEventListener('click', function (e) {
     if (!e.target.classList.contains('hf-mas')) return;
